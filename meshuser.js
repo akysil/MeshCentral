@@ -122,6 +122,13 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
     obj.deviceFilter = null; // Device name filter applied by the server before paging, only used in paging mode
     if (domain.maxdeviceview != null) { obj.deviceLimit = domain.maxdeviceview; }
 
+    function getDeviceDbFilter() {
+        if ((obj.deviceFilter != null) && (domain.devicesearchbarserverandclientname === false)) {
+            return { name: obj.deviceFilter, includeHostname: false };
+        }
+        return obj.deviceFilter;
+    }
+
     // Check if we are a cross-domain administrator
     if (parent.parent.config.settings.managecrossdomain && (parent.parent.config.settings.managecrossdomain.indexOf(user._id) >= 0)) { obj.crossDomain = true; }
 
@@ -793,7 +800,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
                     }
 
                     // Request a list of all nodes
-                    db.GetAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', command.id, obj.deviceSkip, obj.deviceLimit, obj.deviceFilter, function (err, docs) {
+                    db.GetAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', command.id, obj.deviceSkip, obj.deviceLimit, getDeviceDbFilter(), function (err, docs) {
 
                         //console.log(err, docs, links, extraids, domain.id, 'node', command.id);
 
@@ -902,7 +909,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
                             } else {
                                 // Ask the database for the total device count
                                 if (db.CountAllTypeNoTypeFieldMeshFiltered) {
-                                    db.CountAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', command.id, obj.deviceFilter, function (err, count) {
+                                    db.CountAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', command.id, getDeviceDbFilter(), function (err, count) {
                                         if ((err != null) || (typeof count != 'number') || ((obj.deviceSkip == 0) && (count < obj.deviceLimit))) {
                                             obj.visibleDevices = null;
                                         } else {
@@ -5502,7 +5509,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
                 
                 const links = parent.GetAllMeshIdWithRights(user);
                 const extraids = getUserExtraIds();
-                db.GetAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', null, obj.deviceSkip, obj.deviceLimit, obj.deviceFilter, function (err, docs) {
+                db.GetAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', null, obj.deviceSkip, obj.deviceLimit, getDeviceDbFilter(), function (err, docs) {
                     if (docs == null) return;
                     if (obj.user == null) return; // The session closed while the query was running
                     const ids = [];
@@ -7167,7 +7174,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
             // If we are not paging, get all devices visible to this user
             const links = parent.GetAllMeshIdWithRights(user);
             const extraids = getUserExtraIds();
-            db.GetAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', null, obj.deviceSkip, obj.deviceLimit, obj.deviceFilter, function (err, docs) {
+            db.GetAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', null, obj.deviceSkip, obj.deviceLimit, getDeviceDbFilter(), function (err, docs) {
                 if (docs == null) return;
 
                 // Create a list of node ids for this user and query them for last device connection time
@@ -8787,7 +8794,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
             var extraids = getUserExtraIds();
 
             // Request a list of all nodes
-            db.GetAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', null, obj.deviceSkip, obj.deviceLimit, obj.deviceFilter, function (err, docs) {
+            db.GetAllTypeNoTypeFieldMeshFiltered(links, extraids, domain.id, 'node', null, obj.deviceSkip, obj.deviceLimit, getDeviceDbFilter(), function (err, docs) {
                 if (docs == null) { docs = []; }
                 parent.common.unEscapeAllLinksFieldName(docs);
 
