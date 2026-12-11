@@ -1655,8 +1655,8 @@
           },
           "deviceSearchBarServerAndClientName": {
             "type": "boolean",
-            "default": false,
-            "description": "When set to true, the devices search box will match on both the server name and client name of a device."
+            "default": true,
+            "description": "By default, the devices search box matches both the display name and the operating system name. Set to false to keep the previous behavior: browser-side name filtering follows the OS Name checkbox and the server-side filter used for device paging searches display names."
           },
           "deviceSearchBarGroupName": {
             "type": "boolean",
